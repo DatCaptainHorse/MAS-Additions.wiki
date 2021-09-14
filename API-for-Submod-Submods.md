@@ -5,25 +5,31 @@ MAS-Additions consists of several smaller submods, these include MASM (Monika Af
 ## MASM
 MASM consists of 2 parts, **MAS-side** and **Binary-side**.
 
-**MAS-side** handles starting up external binary, occasionally checking if it is alive and closing it along with Monika After Story.
+**MAS-side** handles starting up external binary and closing it along with Monika After Story.
 
-**Binary-side** runs a Python 3.9 interpreter and allows scripts and modules using dynamic libraries to be used. It is also capable of graphics and audio output, however those are currently disabled as unneeded features but can on request be restored.
+**Binary-side** runs a Python 3.9 interpreter and allows scripts and modules using dynamic libraries to be used.
 
-**Both sides** communicate with each other using threaded UDP sockets (ports 24488 and 24489) with buffer size of 256, if the buffer is too small for your use-case, you can create an issue for raising it or create a merge request.
+**Both sides** communicate with each other using threaded UDP sockets (ports 24488 and 24489) with buffer size of 256. If the buffer is too small for your use-case, you can create an issue for raising it or create a pull request.
 
-### Files:
-* [Windows] MASM.exe, python39.dll and zlib.dll - The Windows binary and it's required files
-* [Linux] MASM - The Linux binary
-* [Folder] python39 - OS specific Python files and external modules for scripts (more below)
-* socketer.py - Binary-side script, holds API for Binary-side sending and receiving.
-* serverSim.py - MAS-side script simulator, used to test Binary-side without having to start up MAS
-* MonikaAfterStoryModule.rpy - MAS-side script, holds API for MAS-side sending and receiving.
+### Main files
+* **[Windows]** `MASM.exe`, `python39.dll`, `zlib.dll` - Windows binary and it's required files.
+* **[Linux]** `MASM` - Linux binary.
+* `python39` - Folder for OS specific Python files and external packages (more below).
+* `socketer.py` - Binary-side script, holds API for sending and receiving data.
+* `serverSim.py` - MAS-side script simulator, used for testing without needing to open MAS.
+* `MonikaAfterStoryModule.rpy` - MAS-side script, holds API for sending and receiving data.
+
+#### The python39 folder
+Due to how Python embedding works it's standard library has to be shipped as a folder or archive, with MASM it's done as folder so new packages can be added easily.
+* `DLLs` - Folder for OS specific dynamic libraries Python requires.
+* `Lib` - Folder with Python standard library files.
+* `site-packages` - Folder for external packages required by Submods (e.g. numpy).
 
 ### API Reference:
 #### Sending data
 Sending data to other side is done with `MASM.sendData(str, value = True)` function, where `str` is the packet name and `value` is the data to be sent (defaults to True).
 
-Examples:
+**Examples:**
 
 ```python
 MASM.sendData("MyFirstPacket")
@@ -41,7 +47,7 @@ Checking for received data is done with either `MASM.hasDataBool(str)`, `MASM.ha
 
 `MASM.hasDataWith(str)` returns tuple `(str, value)` of packet if name starting with `str` was found, `(None, None)` otherwise
 
-Examples:
+**Examples:**
 
 ```python
 if MASM.hasDataBool("MyFirstPacket"):
